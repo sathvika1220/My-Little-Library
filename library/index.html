@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Little Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --blush:      #f9eef0;
+  --blush2:     #f2dde1;
+  --blush3:     #e8c9d0;
+  --rose:       #c2717f;
+  --rose2:      #d4889a;
+  --rose3:      #e8a8b8;
+  --mauve:      #9b6b7a;
+  --mauve2:     #7a5060;
+  --lavender:   #e8e0f0;
+  --lav2:       #d0c4e4;
+  --sage:       #7a9e8a;
+  --sage-bg:    #edf4ef;
+  --text:       #4a3040;
+  --text2:      #7a5868;
+  --text3:      #a08090;
+  --border:     rgba(194,113,127,0.15);
+  --border2:    rgba(194,113,127,0.08);
+  --white:      #fffafc;
+}
+
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--blush);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 90% 10%, rgba(232,168,184,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 10% 90%, rgba(208,196,228,0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+header {
+  padding: 0 52px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,250,252,0.85);
+  backdrop-filter: blur(12px);
+  position: relative;
+  z-index: 10;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.masthead { display: flex; align-items: center; gap: 14px; }
+.masthead-icon { font-size: 28px; line-height: 1; }
+
+.masthead-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--rose);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.masthead-sub {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.header-stats { display: flex; gap: 32px; align-items: center; }
+.hstat { text-align: center; }
+
+.hstat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.hstat-l {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-top: 3px;
+}
+
+.hstat-divider { width: 1px; height: 36px; background: var(--border); }
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.filter-nav { display: flex; gap: 4px; }
+
+.fnav-btn {
+  font-family: 'Lato', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fnav-btn:hover { color: var(--rose); background: var(--blush2); }
+.fnav-btn.active { color: var(--white); background: var(--rose2); border-color: var(--rose2); }
+.fnav-btn.active .fnav-count { color: rgba(255,255,255,0.8); }
+
+.fnav-count {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text3);
+}
+
+.search-bar { position: relative; width: 250px; }
+
+.search-bar svg {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 14px; height: 14px;
+  color: var(--rose3);
+  pointer-events: none;
+}
+
+.search-bar input {
+  width: 100%;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid var(--blush3);
+  border-radius: 20px;
+  padding: 8px 14px 8px 34px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-bar input:focus {
+  border-color: var(--rose3);
+  box-shadow: 0 0 0 3px rgba(194,113,127,0.1);
+}
+
+.search-bar input::placeholder { color: var(--text3); opacity: 0.7; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: calc(100vh - 126px);
+  position: relative;
+  z-index: 1;
+}
+
+aside {
+  border-right: 1px solid var(--border);
+  padding: 32px 24px;
+  background: rgba(255,250,252,0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.aside-heading {
+  font-family: 'Dancing Script', cursive;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--rose);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aside-heading::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.form-stack { display: flex; flex-direction: column; gap: 12px; }
+
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+
+.form-stack input {
+  width: 100%;
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid var(--blush3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-stack input:focus {
+  border-color: var(--rose3);
+  box-shadow: 0 0 0 3px rgba(194,113,127,0.1);
+}
+
+.form-stack input::placeholder { color: var(--text3); opacity: 0.5; }
+
+.btn-add {
+  margin-top: 4px;
+  width: 100%;
+  font-family: 'Lato', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--rose) 0%, var(--rose2) 100%);
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(194,113,127,0.3);
+}
+
+.btn-add:hover {
+  opacity: 0.92;
+  box-shadow: 0 6px 20px rgba(194,113,127,0.4);
+  transform: translateY(-1px);
+}
+
+.btn-add:active { transform: scale(0.98); }
+
+.sidebar-quote {
+  background: linear-gradient(135deg, var(--lavender) 0%, var(--blush2) 100%);
+  border: 1px solid var(--lav2);
+  border-radius: 14px;
+  padding: 18px 18px 16px;
+  margin-top: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-quote::before {
+  content: '\201C';
+  font-family: 'Playfair Display', serif;
+  font-size: 80px;
+  color: var(--rose3);
+  opacity: 0.3;
+  position: absolute;
+  top: -10px; left: 10px;
+  line-height: 1;
+}
+
+.sidebar-quote p {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--mauve2);
+  position: relative;
+  padding-top: 4px;
+}
+
+.sidebar-quote cite {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: 'Lato', sans-serif;
+}
+
+main {
+  padding: 36px 44px;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+.section-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--mauve);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.section-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.book-card {
+  background: rgba(255,250,252,0.9);
+  border: 1.5px solid var(--blush3);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s cubic-bezier(0.2,0,0,1), box-shadow 0.25s;
+  animation: floatIn 0.45s cubic-bezier(0.2,0,0,1) both;
+  position: relative;
+  backdrop-filter: blur(4px);
+}
+
+@keyframes floatIn {
+  from { opacity:0; transform: translateY(18px) scale(0.97); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+.book-card:hover {
+  transform: translateY(-6px) rotate(-0.3deg);
+  box-shadow: 0 20px 50px rgba(194,113,127,0.15), 0 4px 12px rgba(194,113,127,0.1);
+  border-color: var(--rose3);
+}
+
+.card-ribbon { height: 8px; transition: height 0.2s; }
+.book-card:hover .card-ribbon { height: 11px; }
+
+.card-body {
+  padding: 18px 18px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  position: relative;
+}
+
+.card-initial {
+  font-family: 'Playfair Display', serif;
+  font-size: 60px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+  color: var(--blush2);
+  position: absolute;
+  top: 8px; right: 12px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-genre {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rose2);
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+  padding-right: 30px;
+}
+
+.card-author {
+  font-size: 12px;
+  color: var(--text3);
+  font-style: italic;
+}
+
+.card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 20px;
+  align-self: flex-start;
+}
+
+.card-status::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.card-status.available { color: var(--sage); background: var(--sage-bg); border: 1px solid rgba(122,158,138,0.25); }
+.card-status.available::before { background: var(--sage); }
+.card-status.borrowed  { color: var(--rose); background: #fdeef1; border: 1px solid rgba(194,113,127,0.2); }
+.card-status.borrowed::before  { background: var(--rose); }
+
+.card-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border2);
+  display: flex;
+  gap: 8px;
+  background: rgba(249,238,240,0.5);
+}
+
+.btn-card {
+  flex: 1;
+  font-family: 'Lato', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--blush3);
+  background: var(--white);
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-card:hover { background: var(--blush2); color: var(--text); }
+.btn-borrow { background: var(--sage-bg); color: var(--sage); border-color: rgba(122,158,138,0.3); }
+.btn-borrow:hover { background: #daeee1; }
+.btn-return { background: #fdeef1; color: var(--rose); border-color: rgba(194,113,127,0.25); }
+.btn-return:hover { background: #f8dde2; }
+.btn-del { flex:0; padding: 8px 11px; font-size: 13px; }
+.btn-del:hover { color: var(--rose); background: #fdeef1; border-color: rgba(194,113,127,0.25); }
+
+.empty-state { grid-column: 1/-1; text-align: center; padding: 80px 40px; }
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state-title { font-family: 'Dancing Script', cursive; font-size: 36px; font-weight: 500; color: var(--text3); margin-bottom: 8px; }
+.empty-state-sub { font-size: 13px; color: var(--text3); opacity: 0.7; }
+
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--white);
+  color: var(--text);
+  font-family: 'Lato', sans-serif;
+  font-size: 13px;
+  padding: 13px 24px;
+  border-radius: 20px;
+  border: 1.5px solid var(--blush3);
+  opacity: 0;
+  transition: all 0.38s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 999;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(194,113,127,0.2);
+}
+
+.toast.success { border-color: rgba(122,158,138,0.4); color: var(--sage); }
+.toast.error   { border-color: rgba(194,113,127,0.4); color: var(--rose); }
+.toast.show    { opacity:1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="masthead">
+      <div class="masthead-icon">🌸</div>
+      <div>
+        <div class="masthead-title">My Little Library</div>
+        <div class="masthead-sub">A cozy book collection</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-n" id="stat-total">0</div>
+        <div class="hstat-l">Books</div>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hstat">
+        <div class="hstat-n" id="stat-available">0</div>
+        <div class="hstat-l">Available</div>
+      </div>
+      <div class="hstat-divider"></div>
+      <div class="hstat">
+        <div class="hstat-n" id="stat-borrowed">0</div>
+        <div class="hstat-l">Borrowed</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-nav">
+    <div class="filter-nav">
+      <button class="fnav-btn active" onclick="setFilter('all',this)">All <span class="fnav-count" id="fc-all">0</span></button>
+      <button class="fnav-btn" onclick="setFilter('available',this)">Available <span class="fnav-count" id="fc-available">0</span></button>
+      <button class="fnav-btn" onclick="setFilter('borrowed',this)">Borrowed <span class="fnav-count" id="fc-borrowed">0</span></button>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="search-input" placeholder="Search by title or author…"/>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div>
+      <div class="aside-heading">Add a book ✨</div>
+      <div class="form-stack">
+        <div>
+          <div class="field-label">Title</div>
+          <input type="text" id="inp-title" placeholder="e.g. The Secret Garden"/>
+        </div>
+        <div>
+          <div class="field-label">Author</div>
+          <input type="text" id="inp-author" placeholder="e.g. Frances Hodgson Burnett"/>
+        </div>
+        <div>
+          <div class="field-label">Genre</div>
+          <input type="text" id="inp-genre" placeholder="e.g. Classic"/>
+        </div>
+        <button class="btn-add" onclick="addBook()">Add to my shelf 🌷</button>
+      </div>
+    </div>
+    <div class="sidebar-quote">
+      <p>"Books are the mirrors of the soul."</p>
+      <cite>— Virginia Woolf</cite>
+    </div>
+  </aside>
+
+  <main>
+    <div class="section-title" id="section-title">My Collection 🌿</div>
+    <div class="book-grid" id="book-grid"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DEFAULT BOOKS (only used the very first time, before anything is saved) ──
+const defaultBooks = [
+  { id:1, title:"The Alchemist",            author:"Paulo Coelho",      genre:"Fiction",     available:true  },
+  { id:2, title:"Clean Code",               author:"Robert Martin",     genre:"Technology",  available:true  },
+  { id:3, title:"Atomic Habits",            author:"James Clear",       genre:"Self-Help",   available:false },
+  { id:4, title:"1984",                     author:"George Orwell",     genre:"Fiction",     available:true  },
+  { id:5, title:"The Pragmatic Programmer", author:"David Thomas",      genre:"Technology",  available:false },
+  { id:6, title:"Sapiens",                  author:"Yuval Noah Harari", genre:"History",     available:true  },
+];
+
+// ─── LOCALSTORAGE FUNCTIONS ───────────────────────────────────────────────────
+
+// Converts our books array → text string and saves it in the browser
+// Java equivalent: writing to a file using FileWriter
+function saveBooks() {
+  localStorage.setItem('myLibraryBooks', JSON.stringify(books));
+  localStorage.setItem('myLibraryNextId', nextId);
+}
+
+// Reads the saved text string and converts it back to an array
+// Java equivalent: reading from a file using FileReader
+function loadBooks() {
+  const saved = localStorage.getItem('myLibraryBooks');
+  // If nothing saved yet, use default books
+  return saved ? JSON.parse(saved) : defaultBooks;
+}
+
+function loadNextId() {
+  const saved = localStorage.getItem('myLibraryNextId');
+  return saved ? parseInt(saved) : 7;
+}
+
+// ─── LOAD ON STARTUP ─────────────────────────────────────────────────────────
+// These now come from localStorage instead of being hardcoded
+let books  = loadBooks();
+let nextId = loadNextId();
+
+let currentFilter = 'all', searchQuery = '';
+
+const ribbonColors = ['#e8a8b8','#c2a0d4','#a8c4e8','#a8d4b8','#e8c4a0','#d4a8c4'];
+
+// ─── ALL FUNCTIONS NOW CALL saveBooks() after any change ─────────────────────
+
+function addBook() {
+  const title  = document.getElementById('inp-title').value.trim();
+  const author = document.getElementById('inp-author').value.trim();
+  const genre  = document.getElementById('inp-genre').value.trim();
+  if (!title || !author || !genre) { showToast('Please fill in all fields 🌸','error'); return; }
+  books.push({ id: nextId++, title, author, genre, available: true });
+  ['inp-title','inp-author','inp-genre'].forEach(id => document.getElementById(id).value = '');
+  saveBooks(); // ← save after adding
+  showToast('"' + title + '" added to your shelf 🌷','success');
+  render();
+}
+
+function borrowBook(id) {
+  const b = books.find(b => b.id === id);
+  if (!b.available) { showToast('This book is already borrowed 🎀','error'); return; }
+  b.available = false;
+  saveBooks(); // ← save after borrowing
+  showToast('"' + b.title + '" has been borrowed 📖','success');
+  render();
+}
+
+function returnBook(id) {
+  const b = books.find(b => b.id === id);
+  b.available = true;
+  saveBooks(); // ← save after returning
+  showToast('"' + b.title + '" is back on the shelf 🌸','success');
+  render();
+}
+
+function deleteBook(id) {
+  const b = books.find(b => b.id === id);
+  books = books.filter(b => b.id !== id);
+  saveBooks(); // ← save after deleting
+  showToast('"' + b.title + '" removed from shelf','error');
+  render();
+}
+
+function getFiltered() {
+  return books.filter(b => {
+    const q  = searchQuery.toLowerCase();
+    const ms = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    const mf = currentFilter === 'all' ||
+      (currentFilter === 'available' && b.available) ||
+      (currentFilter === 'borrowed'  && !b.available);
+    return ms && mf;
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+  const total = books.length;
+  const avail = books.filter(b => b.available).length;
+  const bor   = total - avail;
+
+  document.getElementById('stat-total').textContent     = total;
+  document.getElementById('stat-available').textContent = avail;
+  document.getElementById('stat-borrowed').textContent  = bor;
+  document.getElementById('fc-all').textContent         = total;
+  document.getElementById('fc-available').textContent   = avail;
+  document.getElementById('fc-borrowed').textContent    = bor;
+
+  const labels = { all:'My Collection 🌿', available:'Available Books 🌸', borrowed:'Borrowed Books 🎀' };
+  document.getElementById('section-title').textContent =
+    searchQuery ? 'Search results — ' + filtered.length + ' found ✨' : labels[currentFilter];
+
+  const grid = document.getElementById('book-grid');
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📚</div>
+      <div class="empty-state-title">No books found</div>
+      <div class="empty-state-sub">Try a different search or add a new book to your shelf.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((b, i) => {
+    const sc  = b.available ? 'available' : 'borrowed';
+    const st  = b.available ? 'Available' : 'Borrowed';
+    const col = ribbonColors[b.id % ribbonColors.length];
+    const ini = b.title.charAt(0);
+    return `<div class="book-card" style="animation-delay:${i*0.05}s">
+      <div class="card-ribbon" style="background:${col}"></div>
+      <div class="card-body">
+        <div class="card-initial">${ini}</div>
+        <div class="card-genre">${b.genre}</div>
+        <div class="card-title">${b.title}</div>
+        <div class="card-author">${b.author}</div>
+        <div class="card-status ${sc}">${st}</div>
+      </div>
+      <div class="card-footer">
+        ${b.available
+          ? `<button class="btn-card btn-borrow" onclick="borrowBook(${b.id})">Borrow 📖</button>`
+          : `<button class="btn-card btn-return" onclick="returnBook(${b.id})">Return 🌸</button>`}
+        <button class="btn-card btn-del" onclick="deleteBook(${b.id})" title="Remove">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.fnav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+document.getElementById('search-input').addEventListener('input', e => {
+  searchQuery = e.target.value; render();
+});
+
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+render();
+</script>
+</body>
+</html>
